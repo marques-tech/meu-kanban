@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Meu Kanban — To Do, Doing, Done</title>
+  <meta name="description" content="App pessoal mobile-first para organizar suas tarefas em To Do, Doing e Done, funcionando offline." />
+  <meta name="theme-color" content="#FAF9F6" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#141312" media="(prefers-color-scheme: dark)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Meu Kanban" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="dot dot-todo"></span>
+          <span class="dot dot-doing"></span>
+          <span class="dot dot-done"></span>
+        </div>
+        <div>
+          <h1 class="app-title">Meu Kanban</h1>
+          <p id="progress-text" class="progress-text">0 de 0 concluídas</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Alternar tema" title="Alternar tema">
+          <svg id="theme-icon-sun" class="icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="theme-icon-moon" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+        <button id="menu-btn" class="icon-btn" type="button" aria-label="Opções e backup" title="Opções e backup">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="5" r="1"></circle>
+            <circle cx="12" cy="12" r="1"></circle>
+            <circle cx="12" cy="19" r="1"></circle>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile Segmented Column Switcher -->
+    <nav class="mobile-tabs" aria-label="Colunas de tarefas">
+      <button class="tab-btn active" type="button" data-tab="todo">
+        <span class="dot dot-todo"></span>
+        <span>To Do</span>
+        <span id="tab-count-todo" class="tab-badge">0</span>
+      </button>
+      <button class="tab-btn" type="button" data-tab="doing">
+        <span class="dot dot-doing"></span>
+        <span>Doing</span>
+        <span id="tab-count-doing" class="tab-badge">0</span>
+      </button>
+      <button class="tab-btn" type="button" data-tab="done">
+        <span class="dot dot-done"></span>
+        <span>Done</span>
+        <span id="tab-count-done" class="tab-badge">0</span>
+      </button>
+    </nav>
+
+    <!-- Kanban Board -->
+    <main id="board" class="board">
+      <section class="column active" data-col="todo" aria-label="To Do">
+        <div class="column-header">
+          <div class="column-title-group">
+            <span class="dot dot-todo"></span>
+            <h2 class="column-title">To Do</h2>
+          </div>
+          <span id="count-todo" class="column-count">0</span>
+        </div>
+        <ul id="list-todo" class="task-list" data-col="todo"></ul>
+      </section>
+
+      <section class="column" data-col="doing" aria-label="Doing">
+        <div class="column-header">
+          <div class="column-title-group">
+            <span class="dot dot-doing"></span>
+            <h2 class="column-title">Doing</h2>
+          </div>
+          <span id="count-doing" class="column-count">0</span>
+        </div>
+        <ul id="list-doing" class="task-list" data-col="doing"></ul>
+      </section>
+
+      <section class="column" data-col="done" aria-label="Done">
+        <div class="column-header">
+          <div class="column-title-group">
+            <span class="dot dot-done"></span>
+            <h2 class="column-title">Done</h2>
+          </div>
+          <span id="count-done" class="column-count">0</span>
+        </div>
+        <ul id="list-done" class="task-list" data-col="done"></ul>
+      </section>
+    </main>
+
+    <!-- Sticky Quick-Add Composer -->
+    <footer class="composer-bar">
+      <form id="quick-add-form" class="composer-form">
+        <input
+          id="quick-add-input"
+          type="text"
+          placeholder="Adicionar tarefa em To Do..."
+          autocomplete="off"
+          enterkeyhint="done"
+          aria-label="Nova tarefa"
+        />
+        <select id="desktop-col-select" class="desktop-col-select" aria-label="Coluna">
+          <option value="todo">To Do</option>
+          <option value="doing">Doing</option>
+          <option value="done">Done</option>
+        </select>
+        <button id="quick-add-submit" type="submit" class="add-btn" aria-label="Adicionar tarefa">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14"></path>
+          </svg>
+        </button>
+      </form>
+    </footer>
+  </div>
+
+  <!-- Edit Task Bottom Sheet -->
+  <div id="edit-backdrop" class="sheet-backdrop hidden" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="edit-sheet-title">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="edit-sheet-title" class="sheet-title">Editar tarefa</h2>
+        <button id="edit-close" class="icon-btn" type="button" aria-label="Fechar">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <form id="edit-form" class="sheet-body">
+        <div class="field">
+          <label for="edit-text">Tarefa</label>
+          <input id="edit-text" type="text" required autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="edit-note">Notas (opcional)</label>
+          <textarea id="edit-note" rows="3" placeholder="Detalhes, links ou contexto..."></textarea>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="edit-col">Coluna</label>
+            <select id="edit-col">
+              <option value="todo">To Do</option>
+              <option value="doing">Doing</option>
+              <option value="done">Done</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="edit-priority">Prioridade</label>
+            <select id="edit-priority">
+              <option value="normal">Normal</option>
+              <option value="high">Alta</option>
+            </select>
+          </div>
+        </div>
+        <div class="sheet-actions">
+          <button id="edit-delete" type="button" class="btn btn-danger">Excluir</button>
+          <button type="submit" class="btn btn-primary">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Menu & Backup Bottom Sheet -->
+  <div id="menu-backdrop" class="sheet-backdrop hidden" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="menu-sheet-title">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="menu-sheet-title" class="sheet-title">Opções</h2>
+        <button id="menu-close" class="icon-btn" type="button" aria-label="Fechar">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="menu-list">
+        <button id="menu-copy-md" class="menu-item" type="button">
+          <span>Copiar tabela em Markdown</span>
+          <span class="menu-hint">Para colar em notas</span>
+        </button>
+        <button id="menu-export" class="menu-item" type="button">
+          <span>Exportar backup (.json)</span>
+          <span class="menu-hint">Salvar tarefas</span>
+        </button>
+        <label class="menu-item" for="menu-import-input">
+          <span>Importar backup (.json)</span>
+          <span class="menu-hint">Restaurar tarefas</span>
+          <input id="menu-import-input" type="file" accept="application/json" class="hidden" />
+        </label>
+        <button id="menu-clear-done" class="menu-item menu-item-danger" type="button">
+          <span>Limpar tarefas concluídas</span>
+          <span class="menu-hint">Esvazia Done</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast with Undo -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
+    <span id="toast-message"></span>
+    <button id="toast-undo" class="toast-undo hidden" type="button">Desfazer</button>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
